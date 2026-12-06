@@ -1,6 +1,5 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <assert.h>
 #include <math.h>
 #include <cuda_runtime.h>
 
@@ -38,11 +37,11 @@ int main(int argc, char **argv)
     float *matrix_c = (float*)malloc(M * N * sizeof(float));
 
     for(int i = 0; i < M * K; i++) {
-        matrix_a[i] = rand();
+        matrix_a[i] = (float)rand() / RAND_MAX;
     }
 
     for(int i = 0; i < K * N; i++) {
-        matrix_b[i] = rand();
+        matrix_b[i] = (float)rand() / RAND_MAX;
     }
 
     // Allocate memory on GPU
@@ -60,7 +59,7 @@ int main(int argc, char **argv)
     dim3 blockSize(32, 32);
     dim3 gridSize((N + blockSize.x - 1) / blockSize.x, (M + blockSize.y - 1) / blockSize.y);
     cudaEvent_t start, stop;
-    cudaEventCreateWithFlags(&start, cudaEventBlockingSync); // on a time sliced shared GPU :)
+    cudaEventCreateWithFlags(&start, cudaEventBlockingSync);
     cudaEventCreateWithFlags(&stop, cudaEventBlockingSync);
     float ms = 0.0f;
     cudaEventRecord(start, 0);
