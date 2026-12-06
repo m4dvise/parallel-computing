@@ -16,7 +16,7 @@ __global__ void matrixMul(float *matrix_a, float *matrix_b, float *matrix_c, uns
     __shared__ float B_s[TILE_DIM][TILE_DIM];
 
     float acc = 0.0f;
-    for(unsigned int tile = 0; tile < K / TILE_DIM; tile++) {
+    for(unsigned int tile = 0; tile < (K + TILE_DIM - 1) / TILE_DIM; tile++) {
         int col_a = tile * TILE_DIM + threadIdx.x;
         int row_b = tile * TILE_DIM + threadIdx.y;
         A_s[threadIdx.y][threadIdx.x] = (row < M && col_a < K)? matrix_a[row * K + col_a] : 0.0f;
@@ -61,7 +61,7 @@ int main(int argc, char* argv[])
 
     // Copy memory from CPU to GPU
     cudaMemcpy(matrix_a_d, matrix_a, M * K * sizeof(float), cudaMemcpyHostToDevice);
-    cudaMemcpy(matrix_b_d, matrix_b, K * N * sizeof(float), cudaMemcpyDeviceToHost);
+    cudaMemcpy(matrix_b_d, matrix_b, K * N * sizeof(float), cudaMemcpyHostToDevice);
 
     // Launch kernel
     dim3 blockSize(TILE_DIM, TILE_DIM);
