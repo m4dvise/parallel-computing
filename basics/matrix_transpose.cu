@@ -1,0 +1,72 @@
+#include <cuda_runtime.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <math.h>
+
+#define GREEN "\033[0;32m"
+#define RESET "\033[0m"
+
+__global__ void matTranspose(float* matrix_a, float* matrix_b, unsigned int N, unsigned int M) {
+    int col = threadIdx.x + blockIdx.x * blockDim.x;
+    int row = threadIdx.y + blockIdx.y * blockDim.y;
+
+    if(col < M && row < N)
+        matrix_b[col * M + row] = matrix_a[row * N + col]; // coalesced reads, strided writes
+}
+
+
+int main(int argc, char* argv[])
+{
+    const unsigned int M = (argc > 1)? atoi(argv[1]) : (1u << 4);
+    const unsigned int N = (argc > 2)? atoi(argv[2]) : (1u << 4);
+
+    // matrix_a -> M * N
+    // matrix_b -> N * M
+    // Allocate memory on CPU
+    float *matrix_a = (float*)malloc(M * N * sizeof(float));
+    float *matrix_b = (float*)malloc(N * M * sizeof(float));
+
+    for(unsigned int i = 0; i < M * N; i++) {
+        matrix_a[i] = (float)rand();
+    }
+
+    // Allocate memory on GPU
+    float *matrix_a_d, *matrix_b_d;
+
+    cudaMalloc((void**)&matrix_a_d, M * N * sizeof(float));
+    cudaMalloc((void**)&matrix_b_d, M * N * sizeof(float));
+
+    // Copy array CPU -> GPU
+    cudaMemcpy(matrix_a_d, matrix_a, M * N * sizeof(float), cudaMemcpyHostToDevice);
+
+    // Launch kernel
+    dim3 blockSize(32, 32);
+    dim3 gridSize((N + blockSize.x - 1) / blockSize.x, (M + blockSize.y - 1) / blockSize.y);
+
+    cudaEvent_t start, stop;
+
+    cudaEventCreate(&start);
+    cudaEventCreate(&stop);
+
+    cudaEventRecord(start, 0);
+    matTranspose<<<gridSize, blockSize>>>(matrix_a_d, matrix_b_d, M, N);
+    cudaEventRecord(stop, 0);
+
+    float ms = 0.0f;
+    cudaEventSynchronize(stop);
+    cudaEventElapsedTime(&ms, start, stop);
+    printf(GREEN "Time taken by GPU: %fms \n" RESET, ms);
+
+    // Copy array GPU -> CPU
+    cudaMemcpy(matrix_b, matrix_b_d, N * M * sizeof(float), cudaMemcpyDeviceToHost);
+
+    // Deallocate memory on GPU
+    cudaFree(matrix_a_d);
+    cudaFree(matrix_b_d);
+
+    // Deallocate memory on CPU
+    free(matrix_a);
+    free(matrix_b);
+
+    return 0;
+}
