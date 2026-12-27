@@ -6,11 +6,11 @@
 #define GREEN "\033[0;32m"
 #define RESET "\033[0m"
 
-__global__ void matTranspose(float* matrix_a, float* matrix_b, unsigned int N, unsigned int M) {
+__global__ void matTranspose(float* matrix_a, float* matrix_b, unsigned int M, unsigned int N) {
     int col = threadIdx.x + blockIdx.x * blockDim.x;
     int row = threadIdx.y + blockIdx.y * blockDim.y;
 
-    if(col < M && row < N)
+    if(col < N && row < M)
         matrix_b[col * M + row] = matrix_a[row * N + col]; // coalesced reads, strided writes
 }
 
