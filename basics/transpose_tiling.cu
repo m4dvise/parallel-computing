@@ -9,7 +9,7 @@
 
 __global__ void matTranspose(float* matrix_a, float* matrix_b, unsigned int M, unsigned int N) {
     
-    __shared__ float sdata[TILE_DIM][TILE_DIM];
+    __shared__ float sdata[TILE_DIM][TILE_DIM + 1];
     int col_a = threadIdx.x + blockIdx.x * TILE_DIM;
     int row_a = threadIdx.y + blockIdx.y * TILE_DIM;
 
