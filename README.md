@@ -8,6 +8,7 @@
 4. [matrix multiplication tiling](https://github.com/m4dvise/parallel-computing/blob/main/basics/matrix_mul_tiling.cu)
 5. [matrix multiplication tiling and thread coarsening](https://github.com/m4dvise/parallel-computing/blob/main/basics/matrix_mul_tiling_thread_coarse.cu)
 6. [matrix transpose naive](https://github.com/m4dvise/parallel-computing/blob/main/basics/matrix_transpose.cu)
+7. [matrix transpose tiling shared memory](https://github.com/m4dvise/parallel-computing/blob/main/basics/transpose_tiling.cu)
 
 ### System insights
 
