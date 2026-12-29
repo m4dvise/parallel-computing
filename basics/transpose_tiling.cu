@@ -29,8 +29,8 @@ __global__ void matTranspose(float* matrix_a, float* matrix_b, unsigned int M, u
 
 int main(int argc, char* argv[])
 {
-    const unsigned int M = (argc > 1)? atoi(argv[1]) : (1u << 4);
-    const unsigned int N = (argc > 2)? atoi(argv[2]) : (1u << 4);
+    const unsigned int M = (argc > 1)? atoi(argv[1]) : (1u << 6);
+    const unsigned int N = (argc > 2)? atoi(argv[2]) : (1u << 6);
 
     // matrix_a -> M * N
     // matrix_b -> N * M
